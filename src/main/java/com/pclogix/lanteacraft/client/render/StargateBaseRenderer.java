@@ -844,7 +844,7 @@ public class StargateBaseRenderer implements BlockEntityRenderer<StargateBaseBlo
     private double presentationElapsed(StargateBaseBlockEntity blockEntity, DialClockKey clockKey, String address, float partialTick) {
         double synchronizedElapsed = Math.max(0.0D,
                 blockEntity.getLevel().getGameTime() + partialTick - blockEntity.dialingStartGameTime());
-        long now = System.nanoTime();
+        double now = Minecraft.getInstance().levelRenderer.getTicks() + (double)partialTick;
         ClientDialClock clock = dialClocks.get(clockKey);
         if (clock == null
                 || clock.dialingStartGameTime() != blockEntity.dialingStartGameTime()
@@ -904,9 +904,9 @@ public class StargateBaseRenderer implements BlockEntityRenderer<StargateBaseBlo
     private record DialClockKey(ResourceLocation dimension, long blockPos) {
     }
 
-    private record ClientDialClock(long dialingStartGameTime, int dialingDurationTicks, String address, double initialElapsed, long startedAtNanos) {
-        private double elapsedAt(long now) {
-            return initialElapsed + (now - startedAtNanos) / 50_000_000.0D;
+    private record ClientDialClock(long dialingStartGameTime, int dialingDurationTicks, String address, double initialElapsed, double startedAtTicks) {
+        private double elapsedAt(double now) {
+            return initialElapsed + now - startedAtTicks;
         }
     }
 
